@@ -58,7 +58,9 @@ export function createGame(
   seed: number,
   callbacks: GameCallbacks
 ) {
-  const world = createWorld(createRandom(seed));
+  // Rebuilt from the daily seed on every start, so a replay runs the
+  // same chain as the scored round instead of drifting to a new one.
+  let world = createWorld(createRandom(seed));
   const renderer = createRenderer(canvas);
   const sound = createSound();
   const input = createInput(canvas, {
@@ -205,6 +207,7 @@ export function createGame(
 
   function start(): void {
     sound.unlock();
+    world = createWorld(createRandom(seed));
     world.reset();
     accumulator = 0;
     ended = false;

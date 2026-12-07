@@ -32,11 +32,16 @@ export function validateResult(body: unknown): Validated {
     typeof won !== 'boolean' ||
     typeof timePlayedMs !== 'number' ||
     !Number.isInteger(timePlayedMs) ||
-    timePlayedMs < MIN_TIME_MS
+    timePlayedMs < 0
   ) {
     return { ok: false, message: 'That result looks incomplete' };
   }
   if (won && wordsDone !== ROUND_WORDS.length) {
+    return { ok: false, message: 'That result looks incomplete' };
+  }
+  // The minimum time only guards wins: a loss can legitimately end in
+  // seconds (three quick wall hits), and it still has to save.
+  if (won && timePlayedMs < MIN_TIME_MS) {
     return { ok: false, message: 'That result looks incomplete' };
   }
   return {
