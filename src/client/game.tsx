@@ -124,9 +124,12 @@ export const App = () => {
       });
   }, []);
 
+  // Create the game once: init reloads after a save (fresh leaderboard),
+  // and recreating then would swap the finished board behind the end
+  // screen for a fresh one.
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!init || !canvas) return;
+    if (!init || !canvas || gameRef.current) return;
     const game = createGame(canvas, init.seed, {
       onHud: setHud,
       onStatus: setStatus,
@@ -134,11 +137,15 @@ export const App = () => {
     });
     gameRef.current = game;
     setMuted(game.isMuted());
-    return () => {
-      game.destroy();
-      gameRef.current = null;
-    };
   }, [init, handleEnd]);
+
+  useEffect(
+    () => () => {
+      gameRef.current?.destroy();
+      gameRef.current = null;
+    },
+    []
+  );
 
   const play = useCallback((forFun: boolean) => {
     replayRef.current = forFun;

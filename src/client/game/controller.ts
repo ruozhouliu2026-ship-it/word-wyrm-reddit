@@ -60,7 +60,9 @@ export function createGame(
 ) {
   // Rebuilt from the daily seed on every start, so a replay runs the
   // same chain as the scored round instead of drifting to a new one.
+  // The extra reset lines the title-screen backdrop up with that chain.
   let world = createWorld(createRandom(seed));
+  world.reset();
   const renderer = createRenderer(canvas);
   const sound = createSound();
   const input = createInput(canvas, {
